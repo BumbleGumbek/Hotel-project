@@ -1,5 +1,4 @@
 export default {
-  // token cybersoft
-  tokenByClass: process.env.VUE_APP_TOKEN_CYBERSOFT || "",
-  baseUrl: "http://localhost:3000",
+  baseUrl:
+    process.env.VUE_APP_BASE_URL || "https://airbnb-backend-stu-1.onrender.com",
 };

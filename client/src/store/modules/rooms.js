@@ -29,7 +29,13 @@ const actions = {
 
     try {
       const data = await getRoomListByLoactionAPI(payload);
-      commit("setRoomListMutation", Array.isArray(data) ? data : []);
+      let roomList = [];
+      if (Array.isArray(data)) {
+        roomList = data;
+      } else if (data && Array.isArray(data.data)) {
+        roomList = data.data;
+      }
+      commit("setRoomListMutation", roomList);
     } catch (error) {
       console.error("Lỗi lấy danh sách phòng:", error);
       commit("setRoomListMutation", []);

@@ -6,7 +6,17 @@ const axiosAPI = axios.create({
 
 axiosAPI.interceptors.request.use(
   function (config) {
-    config.headers.tokenByClass = configs.tokenByClass;
+    try {
+      const raw = localStorage.getItem("userLogin");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.token === "string" && parsed.token) {
+          config.headers.token = parsed.token;
+        }
+      }
+    } catch {
+      // localStorage không hợp lệ hoặc không khả dụng, bỏ qua
+    }
     return config;
   },
   function (error) {

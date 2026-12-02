@@ -13,10 +13,5 @@ export const getRoomDetailAPI = (roomId) => {
 };
 
 export const bookingRoomAPI = (data) => {
-  const { token } = JSON.parse(localStorage.getItem("userLogin"));
-  return axiosAPI.post("/api/rooms/booking", data, {
-    headers: {
-      token,
-    },
-  });
+  return axiosAPI.post("/api/bookings", data);
 };

@@ -448,7 +448,7 @@ export default {
       // Giữ nguyên chính xác cấu trúc request hiện tại: roomId, checkIn, checkOut
       // Không gửi specialRequests lên Backend vì schema API backend không hỗ trợ
       const data = {
-        roomId: route.params.roomId,
+        roomId: Number(route.params.roomId),
         checkIn: timeRequest.checkIn,
         checkOut: timeRequest.checkOut,
       };

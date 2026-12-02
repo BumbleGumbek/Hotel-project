@@ -255,6 +255,7 @@ export default {
       }
 
       const query = {
+        locationId: String(locationId),
         adults: String(adults.value),
         children: String(children.value),
       };
@@ -266,7 +267,6 @@ export default {
       showSuggestions.value = false;
       router.push({
         name: "Rooms",
-        params: { locationId },
         query,
       });
     };

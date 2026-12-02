@@ -202,6 +202,25 @@
                 <span>Đánh giá của khách</span>
               </h2>
 
+              <div
+                v-if="deleteReviewSuccess"
+                class="luxury-reviews-state"
+                style="color: #1b633f; background: #eaf8ef; border-color: #a8dfbc; margin-bottom: 14px;"
+                role="status"
+              >
+                <i class="im im-icon-Checked-User" style="margin-right: 6px;"></i>
+                {{ deleteReviewSuccess }}
+              </div>
+              <div
+                v-if="deleteReviewError"
+                class="luxury-reviews-state error"
+                style="margin-bottom: 14px;"
+                role="alert"
+              >
+                <i class="im im-icon-Information" style="margin-right: 6px;"></i>
+                {{ deleteReviewError }}
+              </div>
+
               <p v-if="isLoadingReviews" class="luxury-reviews-state" role="status">
                 Đang tải đánh giá...
               </p>
@@ -222,21 +241,78 @@
                   class="luxury-review-item"
                 >
                   <div
-                    v-if="review.user && (review.user.avatar || review.user.name)"
-                    class="luxury-review-author"
+                    style="display: flex; justify-content: space-between; align-items: center; gap: 12px;"
                   >
-                    <img
-                      v-if="review.user.avatar"
-                      :src="review.user.avatar"
-                      :alt="review.user.name || ''"
-                      loading="lazy"
-                    />
-                    <strong v-if="review.user.name">{{ review.user.name }}</strong>
+                    <div
+                      v-if="review.user && (review.user.avatar || review.user.name)"
+                      class="luxury-review-author"
+                    >
+                      <img
+                        v-if="review.user.avatar"
+                        :src="review.user.avatar"
+                        :alt="review.user.name || ''"
+                        loading="lazy"
+                      />
+                      <strong v-if="review.user.name">{{ review.user.name }}</strong>
+                    </div>
+                    <button
+                      v-if="canDeleteReview(review)"
+                      type="button"
+                      :disabled="deletingReviewId === (review.id || review._id)"
+                      @click="handleDeleteReview(review.id || review._id)"
+                      style="margin-left: auto; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; cursor: pointer;"
+                    >
+                      {{
+                        deletingReviewId === (review.id || review._id)
+                          ? "Đang xóa..."
+                          : "Xóa"
+                      }}
+                    </button>
                   </div>
                   <p v-if="review.content" class="luxury-review-content">
                     {{ review.content }}
                   </p>
                 </article>
+              </div>
+
+              <!-- Khu vực viết và gửi đánh giá mới -->
+              <div class="luxury-review-form-wrap" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(223, 186, 115, 0.25);">
+                <h3 style="font-size: 16px; font-weight: 600; color: #1c1917; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                  <i class="im im-icon-Pen-2" style="color: #bfa15f;"></i>
+                  <span>Viết đánh giá của bạn</span>
+                </h3>
+
+                <div v-if="submitReviewSuccess" class="luxury-reviews-state" style="color: #1b633f; background: #eaf8ef; border-color: #a8dfbc; margin-bottom: 14px;" role="status">
+                  <i class="im im-icon-Checked-User" style="margin-right: 6px;"></i>
+                  {{ submitReviewSuccess }}
+                </div>
+
+                <div v-if="submitReviewError" class="luxury-reviews-state error" style="margin-bottom: 14px;" role="alert">
+                  <i class="im im-icon-Information" style="margin-right: 6px;"></i>
+                  {{ submitReviewError }}
+                </div>
+
+                <form @submit.prevent="handleSubmitReview">
+                  <textarea
+                    v-model="newReviewContent"
+                    placeholder="Chia sẻ trải nghiệm nghỉ dưỡng và cảm nhận thực tế của quý khách về phòng này..."
+                    rows="3"
+                    style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid rgba(223, 186, 115, 0.4); border-radius: 8px; font-family: inherit; font-size: 14px; line-height: 1.6; resize: vertical; outline: none; background: #faf8f5; color: #2b2520;"
+                    :disabled="isSubmittingReview"
+                  ></textarea>
+
+                  <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+                    <button
+                      type="submit"
+                      class="luxury-book-btn"
+                      style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 8px; border: none; background: #1c1917; color: #fbf7ee;"
+                      :disabled="isSubmittingReview"
+                    >
+                      <i :class="isSubmittingReview ? 'im im-icon-Loading-3' : 'im im-icon-Right-2'"></i>
+                      <span>{{ isSubmittingReview ? "Đang gửi đánh giá..." : "Gửi đánh giá" }}</span>
+                    </button>
+                  </div>
+                </form>
               </div>
             </section>
           </main>
@@ -330,6 +406,186 @@ export default {
     let roomRequestId = 0;
     let reviewsRequestId = 0;
 
+    // Quản lý trạng thái viết và gửi đánh giá
+    const newReviewContent = ref("");
+    const isSubmittingReview = ref(false);
+    const submitReviewError = ref("");
+    const submitReviewSuccess = ref("");
+
+    // Quản lý trạng thái xóa đánh giá cá nhân
+    const deletingReviewId = ref(null);
+    const deleteReviewError = ref("");
+    const deleteReviewSuccess = ref("");
+
+    const currentUserId = computed(() => {
+      const user =
+        store.state.auth.userLogin && store.state.auth.userLogin.user;
+      const id = user && (user.id ?? user._id);
+      return id !== undefined && id !== null && String(id).trim() !== ""
+        ? String(id).trim()
+        : null;
+    });
+
+    const canDeleteReview = (review) => {
+      if (!review || !currentUserId.value) return false;
+      const reviewId = review.id ?? review._id;
+      if (reviewId === undefined || reviewId === null) return false;
+      const ownerId =
+        review.userId ??
+        (review.user && (review.user.id ?? review.user._id));
+      if (ownerId === undefined || ownerId === null) return false;
+      return String(ownerId) === currentUserId.value;
+    };
+
+    const handleDeleteReview = async (reviewId) => {
+      if (!reviewId || deletingReviewId.value !== null) return;
+
+      deleteReviewError.value = "";
+      deleteReviewSuccess.value = "";
+
+      const userLogin = store.state.auth.userLogin;
+      const hasToken =
+        userLogin &&
+        typeof userLogin.token === "string" &&
+        userLogin.token.trim().length > 0;
+
+      if (!hasToken) {
+        deleteReviewError.value =
+          "Quý khách vui lòng đăng nhập lại để xóa đánh giá.";
+        return;
+      }
+
+      const targetReviewId = Number(reviewId);
+      if (!targetReviewId || isNaN(targetReviewId)) {
+        deleteReviewError.value = "Mã đánh giá không hợp lệ.";
+        return;
+      }
+
+      deletingReviewId.value = reviewId;
+
+      try {
+        await axiosAPI.delete(`/api/reviews/${targetReviewId}`);
+        deleteReviewSuccess.value = "Xóa đánh giá thành công!";
+        await fetchReviews(route.params.roomId);
+      } catch (error) {
+        console.error("Lỗi xóa đánh giá:", error);
+        const status = error.response && error.response.status;
+        if (status === 401) {
+          deleteReviewError.value =
+            "Phiên đăng nhập đã hết hạn. Quý khách vui lòng đăng nhập lại để tiếp tục.";
+        } else if (status === 403) {
+          deleteReviewError.value =
+            "Quý khách không có quyền xóa bình luận của người khác.";
+        } else {
+          deleteReviewError.value =
+            (error.response &&
+              error.response.data &&
+              error.response.data.message) ||
+            "Không thể xóa đánh giá lúc này. Quý khách vui lòng thử lại sau.";
+        }
+      } finally {
+        deletingReviewId.value = null;
+      }
+    };
+
+    const fetchReviews = async (routeRoomId) => {
+      const requestId = ++reviewsRequestId;
+      reviews.value = [];
+      reviewsError.value = "";
+
+      if (!routeRoomId) {
+        isLoadingReviews.value = false;
+        return;
+      }
+
+      isLoadingReviews.value = true;
+
+      try {
+        const result = await axiosAPI.get(
+          `/api/reviews/room/${encodeURIComponent(routeRoomId)}`
+        );
+
+        if (requestId !== reviewsRequestId) return;
+
+        const rawList = Array.isArray(result)
+          ? result
+          : result && Array.isArray(result.data)
+          ? result.data
+          : [];
+
+        reviews.value = rawList.filter((review) => review && review.content);
+      } catch (error) {
+        if (requestId !== reviewsRequestId) return;
+        console.error("Lỗi lấy đánh giá phòng:", error);
+        reviewsError.value = "Không thể tải đánh giá. Vui lòng thử lại sau.";
+      } finally {
+        if (requestId === reviewsRequestId) {
+          isLoadingReviews.value = false;
+        }
+      }
+    };
+
+    const handleSubmitReview = async () => {
+      submitReviewError.value = "";
+      submitReviewSuccess.value = "";
+
+      // 1. Kiểm tra đăng nhập
+      const userLogin = store.state.auth.userLogin;
+      const hasToken =
+        userLogin &&
+        typeof userLogin.token === "string" &&
+        userLogin.token.trim().length > 0;
+
+      if (!hasToken) {
+        submitReviewError.value =
+          "Quý khách vui lòng đăng nhập tài khoản trước khi gửi đánh giá.";
+        return;
+      }
+
+      // 2. Kiểm tra nội dung rỗng
+      const content = newReviewContent.value ? newReviewContent.value.trim() : "";
+      if (!content) {
+        submitReviewError.value = "Vui lòng nhập nội dung đánh giá của quý khách.";
+        return;
+      }
+
+      // 3. Chuẩn bị payload
+      const targetRoomId = Number(route.params.roomId);
+      if (!targetRoomId || isNaN(targetRoomId)) {
+        submitReviewError.value = "Mã phòng không hợp lệ.";
+        return;
+      }
+
+      const payload = {
+        roomId: targetRoomId,
+        content: content,
+      };
+
+      isSubmittingReview.value = true;
+
+      try {
+        await axiosAPI.post("/api/reviews", payload);
+        submitReviewSuccess.value = "Gửi đánh giá thành công! Cảm ơn quý khách đã đóng góp ý kiến.";
+        newReviewContent.value = "";
+        // Tải lại danh sách đánh giá
+        await fetchReviews(route.params.roomId);
+      } catch (error) {
+        console.error("Lỗi gửi đánh giá:", error);
+        if (error.response && error.response.status === 401) {
+          submitReviewError.value =
+            "Phiên đăng nhập đã hết hạn. Quý khách vui lòng đăng nhập lại để tiếp tục.";
+        } else {
+          submitReviewError.value =
+            (error.response &&
+              error.response.data &&
+              error.response.data.message) ||
+            "Không thể gửi đánh giá lúc này. Quý khách vui lòng thử lại sau.";
+        }
+      } finally {
+        isSubmittingReview.value = false;
+      }
+    };
+
     const roomDetail = computed(
       () => store.state.rooms.roomDetail || {}
     );
@@ -414,42 +670,11 @@ export default {
     watch(
       () => route.params.roomId,
       async (routeRoomId) => {
-        const requestId = ++reviewsRequestId;
-        reviews.value = [];
-        reviewsError.value = "";
-
-        if (!routeRoomId) {
-          isLoadingReviews.value = false;
-          return;
-        }
-
-        isLoadingReviews.value = true;
-
-        try {
-          const result = await axiosAPI.get("/api/reviews/byRoom", {
-            params: { roomId: routeRoomId },
-          });
-
-          if (requestId !== reviewsRequestId) return;
-          if (!Array.isArray(result)) {
-            throw new TypeError("API đánh giá không trả về danh sách hợp lệ.");
-          }
-
-          reviews.value = result.filter(
-            (review) =>
-              review &&
-              String(review.roomId) === String(routeRoomId) &&
-              review.content
-          );
-        } catch (error) {
-          if (requestId !== reviewsRequestId) return;
-          console.error("Lỗi lấy đánh giá phòng:", error);
-          reviewsError.value = "Không thể tải đánh giá. Vui lòng thử lại sau.";
-        } finally {
-          if (requestId === reviewsRequestId) {
-            isLoadingReviews.value = false;
-          }
-        }
+        submitReviewError.value = "";
+        submitReviewSuccess.value = "";
+        deleteReviewError.value = "";
+        deleteReviewSuccess.value = "";
+        await fetchReviews(routeRoomId);
       },
       { immediate: true }
     );
@@ -527,6 +752,16 @@ export default {
       reviews,
       isLoadingReviews,
       reviewsError,
+      newReviewContent,
+      isSubmittingReview,
+      submitReviewError,
+      submitReviewSuccess,
+      handleSubmitReview,
+      deletingReviewId,
+      deleteReviewError,
+      deleteReviewSuccess,
+      canDeleteReview,
+      handleDeleteReview,
       formatPrice,
       handleImageError,
     };

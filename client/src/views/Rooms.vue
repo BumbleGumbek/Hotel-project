@@ -15,6 +15,20 @@
         </div>
       </div>
 
+      <section
+        v-if="searchSummary.length"
+        class="luxury-search-summary"
+        aria-live="polite"
+      >
+        <h2>Tiêu chí tìm kiếm</h2>
+        <p>{{ searchSummary.join(" · ") }}</p>
+        <p v-if="hasUnsupportedFilters" class="search-filter-notice">
+          Danh sách hiện được lọc theo điểm đến. API hiện tại chưa hỗ trợ lọc
+          theo ngày nhận/trả phòng hoặc số khách; các tiêu chí này vẫn được giữ
+          trong URL nhưng chưa dùng để loại nơi lưu trú.
+        </p>
+      </section>
+
       <!-- Thanh tìm kiếm phòng & Bộ lọc hạng phòng -->
       <section class="luxury-filter-section">
         <div class="row">
@@ -49,7 +63,7 @@
 </template>
 
 <script>
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useStore } from "vuex";
 import RoomList from "../components/rooms/RoomList.vue";
@@ -67,17 +81,83 @@ export default {
     const route = useRoute();
     const keyword = ref("");
 
+    const queryValue = (value) => (Array.isArray(value) ? value[0] : value);
+    const selectedLocationId = computed(
+      () =>
+        queryValue(route.query.locationId) ||
+        queryValue(route.params.locationId) ||
+        ""
+    );
+    const searchCriteria = computed(() => {
+      const readDate = (value) => {
+        const date = queryValue(value);
+        return typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)
+          ? date
+          : "";
+      };
+      const readCount = (value, min, max) => {
+        const rawValue = queryValue(value);
+        if (rawValue === undefined || rawValue === null || rawValue === "") {
+          return null;
+        }
+        const count = Number(rawValue);
+        return Number.isInteger(count) && count >= min && count <= max
+          ? count
+          : null;
+      };
+
+      return {
+        locationId: selectedLocationId.value,
+        checkIn: readDate(route.query.checkIn),
+        checkOut: readDate(route.query.checkOut),
+        adults: readCount(route.query.adults, 1, 5),
+        children: readCount(route.query.children, 0, 3),
+      };
+    });
+    const roomList = computed(() => store.state.rooms.roomList || []);
+    const searchSummary = computed(() => {
+      const criteria = searchCriteria.value;
+      const location = roomList.value[0] && roomList.value[0].location;
+      const locationName = location && (location.province || location.name);
+      const summary = [];
+
+      if (criteria.locationId) {
+        summary.push(locationName || `Mã điểm đến: ${criteria.locationId}`);
+      }
+      if (criteria.checkIn) summary.push(`Nhận phòng: ${criteria.checkIn}`);
+      if (criteria.checkOut) summary.push(`Trả phòng: ${criteria.checkOut}`);
+      if (criteria.adults !== null) {
+        summary.push(`${criteria.adults} người lớn`);
+      }
+      if (criteria.children !== null) {
+        summary.push(`${criteria.children} trẻ em`);
+      }
+
+      return summary;
+    });
+    const hasUnsupportedFilters = computed(() => {
+      const criteria = searchCriteria.value;
+      return Boolean(
+        criteria.checkIn ||
+          criteria.checkOut ||
+          criteria.adults !== null ||
+          criteria.children !== null
+      );
+    });
+
     watch(
-      () => route.params.locationId,
+      selectedLocationId,
       (locationId) => {
         keyword.value = "";
-        store.dispatch("rooms/getRoomListAction", locationId);
+        store.dispatch("rooms/getRoomListAction", locationId || undefined);
       },
       { immediate: true }
     );
 
     return {
       keyword,
+      searchSummary,
+      hasUnsupportedFilters,
     };
   },
 };
@@ -94,6 +174,35 @@ export default {
     grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
     align-items: start;
     gap: 28px;
+  }
+
+  .luxury-search-summary {
+    max-width: 900px;
+    margin: 0 auto 28px;
+    padding: 18px 22px;
+    border: 1px solid rgba(223, 186, 115, 0.35);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 4px 18px rgba(43, 37, 32, 0.04);
+
+    h2 {
+      margin: 0 0 8px;
+      color: #2b2520;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      color: #63574c;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .search-filter-notice {
+      margin-top: 8px;
+      color: #8c6e35;
+    }
   }
 
   .luxury-rooms-header {

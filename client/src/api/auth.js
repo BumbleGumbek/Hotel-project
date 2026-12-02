@@ -7,3 +7,7 @@ export const signUpAPI = (userRegister) => {
 export const signInAPI = (userLogin) => {
   return axiosAPI.post("/api/auth/login", userLogin);
 };
+
+export const updateUserAPI = (id, userData) => {
+  return axiosAPI.put(`/api/users/${id}`, userData);
+};

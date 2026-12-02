@@ -1,4 +1,17 @@
 import { signInAPI, signUpAPI } from "../../api/auth";
+import axiosAPI from "../../api";
+
+// Decode phần payload của JWT (base64url), không verify chữ ký
+const decodeJwtPayload = (token) => {
+  try {
+    const base64 = token.split(".")[1];
+    if (!base64) return null;
+    const json = atob(base64.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+};
 
 const normalizeUserLogin = (payload) => {
   if (!payload || typeof payload !== "object") return null;
@@ -66,6 +79,19 @@ const mutations = {
   setUserLoginFromLocalStorage(state, payload) {
     state.userLogin = normalizeUserLogin(payload) || {};
   },
+  updateUserProfileMutation(state, updatedUser) {
+    if (!updatedUser || typeof updatedUser !== "object") return;
+    const currentToken = state.userLogin && state.userLogin.token;
+    const currentUser = (state.userLogin && state.userLogin.user) || {};
+    const newUser = { ...currentUser, ...updatedUser };
+    delete newUser.password;
+    const newUserLogin = {
+      token: currentToken,
+      user: newUser,
+    };
+    localStorage.setItem("userLogin", JSON.stringify(newUserLogin));
+    state.userLogin = newUserLogin;
+  },
 };
 
 const actions = {
@@ -79,13 +105,37 @@ const actions = {
     return userRegister;
   },
   async signInAction({ commit }, { data }) {
-    const response = await signInAPI(data);
-    const userLogin = normalizeUserLogin(response);
-    if (!userLogin) {
-      throw new TypeError("Phản hồi đăng nhập không hợp lệ.");
+    // Bước 1: Đăng nhập, nhận token
+    const loginResponse = await signInAPI(data);
+    const token =
+      loginResponse && typeof loginResponse.token === "string"
+        ? loginResponse.token
+        : null;
+    if (!token) {
+      throw new TypeError("Đăng nhập thất bại: Backend không trả về token.");
     }
-    commit("setUserLoginMutation", userLogin);
-    return userLogin;
+
+    // Bước 2: Decode JWT lấy id người dùng
+    const jwtPayload = decodeJwtPayload(token);
+    const userId =
+      jwtPayload && (jwtPayload.id ?? jwtPayload._id ?? jwtPayload.sub);
+    if (userId === undefined || userId === null || String(userId).trim() === "") {
+      throw new TypeError("Đăng nhập thất bại: Không thể xác định ID người dùng từ token.");
+    }
+
+    // Bước 3: Lấy thông tin user đầy đủ — Interceptor sẽ tự gắn header token
+    // vì Interceptor đọc localStorage, nhưng tại thời điểm này chưa có.
+    // Truyền token trực tiếp qua header để đảm bảo request được xác thực.
+    const user = await axiosAPI.get(`/api/users/${userId}`, {
+      headers: { token },
+    });
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+      throw new TypeError("Đăng nhập thất bại: Không lấy được thông tin người dùng.");
+    }
+
+    // Bước 4: Gộp { token, user } và lưu qua mutation
+    commit("setUserLoginMutation", { token, user });
+    return { token, user };
   },
   loadUserLoginFromLocalStorageAction({ commit }) {
     const storedLogin = localStorage.getItem("userLogin");

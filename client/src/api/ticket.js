@@ -1,4 +1,5 @@
 import axiosAPI from ".";
-export const getTicketListByUserAPI = (userId) => {
-  return axiosAPI.get(`/api/tickets/by-user?userId=${userId}`);
+
+export const getTicketListByUserAPI = () => {
+  return axiosAPI.get("/api/bookings/my-bookings");
 };
