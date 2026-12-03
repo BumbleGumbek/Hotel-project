@@ -38,7 +38,7 @@
               <i class="im im-icon-Magnifying-Glass2 search-icon"></i>
               <input
                 type="text"
-                placeholder="Tìm kiếm theo tên phòng hoặc tiện nghi..."
+                placeholder="Tìm kiếm theo tên phòng hoặc mô tả phòng..."
                 v-model="keyword"
               />
               <button

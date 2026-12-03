@@ -88,7 +88,12 @@ export default {
   setup(props) {
     const store = useStore();
 
-    const roomList = computed(() => store.state.rooms.roomList || []);
+    const isRoomObject = (room) =>
+      room && typeof room === "object" && !Array.isArray(room);
+    const roomList = computed(() => {
+      const rooms = store.state.rooms.roomList;
+      return Array.isArray(rooms) ? rooms.filter(isRoomObject) : [];
+    });
     const isLoading = computed(() => store.state.rooms.isLoadingRoomList);
     const loadError = computed(() => store.state.rooms.roomListError || "");
     const locationName = computed(() => {
@@ -103,8 +108,12 @@ export default {
 
       if (search) {
         list = list.filter((room) => {
-          const name = (room.name || "").toLocaleLowerCase();
-          const desc = (room.description || "").toLocaleLowerCase();
+          const name =
+            typeof room.name === "string" ? room.name.toLocaleLowerCase() : "";
+          const desc =
+            typeof room.description === "string"
+              ? room.description.toLocaleLowerCase()
+              : "";
 
           return name.includes(search) || desc.includes(search);
         });

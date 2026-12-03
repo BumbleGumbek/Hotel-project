@@ -9,6 +9,13 @@ import SignIn from "../views/SignIn.vue";
 import SignUp from "../views/SignUp.vue";
 import Booking from "../views/Booking.vue";
 import UserProfile from "../views/UserProfile.vue";
+import store from "../store";
+import AdminLayout from "../admin/AdminLayout.vue";
+import AdminDashboard from "../admin/views/Dashboard.vue";
+import AdminRooms from "../admin/views/Rooms.vue";
+import AdminLocations from "../admin/views/Locations.vue";
+import AdminUsers from "../admin/views/Users.vue";
+import AdminBookings from "../admin/views/Bookings.vue";
 
 const routes = [
   {
@@ -50,11 +57,45 @@ const routes = [
     path: "/booking/:roomId",
     name: "Booking",
     component: Booking,
+    meta: { requiresAuth: true },
   },
   {
     path: "/user-profile/:userId",
     name: "UserProfile",
     component: UserProfile,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/admin",
+    component: AdminLayout,
+    meta: { adminArea: true },
+    children: [
+      {
+        path: "",
+        name: "AdminDashboard",
+        component: AdminDashboard,
+      },
+      {
+        path: "rooms",
+        name: "AdminRooms",
+        component: AdminRooms,
+      },
+      {
+        path: "locations",
+        name: "AdminLocations",
+        component: AdminLocations,
+      },
+      {
+        path: "users",
+        name: "AdminUsers",
+        component: AdminUsers,
+      },
+      {
+        path: "bookings",
+        name: "AdminBookings",
+        component: AdminBookings,
+      },
+    ],
   },
 ];
 
@@ -65,6 +106,15 @@ const router = createRouter({
   scrollBehavior() {
     return { top: 0 };
   },
+});
+
+router.beforeEach((to) => {
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+  const userLogin = store.state.auth.userLogin;
+  if (requiresAuth && !(userLogin && userLogin.token && userLogin.user)) {
+    return { name: "SignIn" };
+  }
+  return true;
 });
 
 export default router;

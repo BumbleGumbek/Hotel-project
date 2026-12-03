@@ -94,16 +94,33 @@ export default {
         }
 
         const roomList = rooms.filter((room) => room.id || room._id);
+        let failedReviewRequestCount = 0;
         const reviewsByRoom = await Promise.all(
           roomList.map((room) =>
-            axiosAPI.get(`/api/reviews/byRoom?roomId=${room.id || room._id}`)
+            axiosAPI
+              .get(`/api/reviews/byRoom?roomId=${room.id || room._id}`)
+              .catch((error) => {
+                failedReviewRequestCount += 1;
+                console.error(
+                  `Lỗi tải đánh giá phòng ${room.id || room._id}:`,
+                  error
+                );
+                return null;
+              })
           )
         );
 
-        reviews.value = reviewsByRoom
+        const loadedReviews = reviewsByRoom
           .filter(Array.isArray)
           .flat()
-          .filter((review) => review && review.content)
+          .filter((review) => review && review.content);
+
+        if (failedReviewRequestCount > 0 && loadedReviews.length === 0) {
+          loadError.value = "Chưa thể tải đánh giá. Vui lòng thử lại sau.";
+          return;
+        }
+
+        reviews.value = loadedReviews
           .sort(
             (first, second) =>
               new Date(second.createdAt).getTime() -

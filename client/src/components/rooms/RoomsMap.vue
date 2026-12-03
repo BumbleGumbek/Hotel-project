@@ -152,7 +152,11 @@ export default {
     const mappedRooms = computed(() => {
       if (isLoading.value || loadError.value) return [];
 
-      return (store.state.rooms.roomList || [])
+      const roomList = store.state.rooms.roomList;
+      return (Array.isArray(roomList) ? roomList : [])
+        .filter(
+          (room) => room && typeof room === "object" && !Array.isArray(room)
+        )
         .map((room) => {
           const coordinates =
             coordinatesFromEntity(room) || coordinatesFromEntity(room.location);

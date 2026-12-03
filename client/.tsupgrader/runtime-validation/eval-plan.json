@@ -1,0 +1,35 @@
+{
+  "generatedAt": "2026-12-02T12:31:00Z",
+  "generatedOnPlatform": "win32",
+  "projectType": "webapp",
+  "devServer": {
+    "command": "npm",
+    "args": ["run", "serve", "--", "--host", "127.0.0.1", "--port", "8088", "--no-progress"],
+    "url": "http://127.0.0.1:8088/",
+    "readyTimeoutSeconds": 120
+  },
+  "setup": [],
+  "assertions": [
+    {
+      "name": "client-builds",
+      "kind": "process",
+      "command": "npm",
+      "args": ["run", "build"],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "direct-routes-200",
+      "kind": "process",
+      "command": "node",
+      "args": [
+        "-e",
+        "const http=require('http');const routes=['/admin','/admin/rooms','/admin/locations','/admin/users','/admin/bookings','/','/blog','/rooms','/room-detail/1','/contact','/sign-in','/sign-up','/booking/1','/user-profile/1'];Promise.all(routes.map(path=>new Promise((resolve,reject)=>{const req=http.get({hostname:'127.0.0.1',port:8088,path,headers:{accept:'text/html'}},res=>{res.resume();if(res.statusCode===200)resolve();else reject(new Error(path+' returned HTTP '+res.statusCode));});req.on('error',reject);}))).then(()=>console.log('All direct routes returned HTTP 200')).catch(error=>{console.error(error);process.exitCode=1;});"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 60
+    }
+  ]
+}

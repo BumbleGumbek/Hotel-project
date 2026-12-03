@@ -1,5 +1,12 @@
 import axios from "axios";
 import configs from "../configs";
+
+let unauthorizedHandler = null;
+
+export const setUnauthorizedHandler = (handler) => {
+  unauthorizedHandler = handler;
+};
+
 const axiosAPI = axios.create({
   baseURL: configs.baseUrl,
 });
@@ -29,6 +36,16 @@ axiosAPI.interceptors.response.use(
     return response.data;
   },
   function (error) {
+    if (
+      error.response &&
+      error.response.status === 401 &&
+      localStorage.getItem("userLogin") !== null
+    ) {
+      localStorage.removeItem("userLogin");
+      if (unauthorizedHandler) {
+        unauthorizedHandler();
+      }
+    }
     return Promise.reject(error);
   }
 );

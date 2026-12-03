@@ -108,7 +108,7 @@
 
               <!-- Thông số thực tế từ API nếu có -->
               <div v-if="hasQuickSpecs" class="luxury-quick-specs">
-                <div v-if="roomDetail.guests" class="luxury-spec-item">
+                <div v-if="isDisplayableRoomCount(roomDetail.guests)" class="luxury-spec-item">
                   <div class="spec-icon">
                     <i class="im im-icon-Male-2"></i>
                   </div>
@@ -118,7 +118,7 @@
                   </div>
                 </div>
 
-                <div v-if="roomDetail.bedRoom" class="luxury-spec-item">
+                <div v-if="isDisplayableRoomCount(roomDetail.bedRoom)" class="luxury-spec-item">
                   <div class="spec-icon">
                     <i class="im im-icon-Sleeping"></i>
                   </div>
@@ -128,7 +128,7 @@
                   </div>
                 </div>
 
-                <div v-if="roomDetail.bath" class="luxury-spec-item">
+                <div v-if="isDisplayableRoomCount(roomDetail.bath)" class="luxury-spec-item">
                   <div class="spec-icon">
                     <i class="im im-icon-Bathtub"></i>
                   </div>
@@ -140,7 +140,10 @@
               </div>
 
               <!-- Mô tả phòng từ API -->
-              <p v-if="roomDetail.description" class="luxury-room-desc-text">
+              <p
+                v-if="isDisplayableText(roomDetail.description)"
+                class="luxury-room-desc-text"
+              >
                 {{ roomDetail.description }}
               </p>
             </article>
@@ -153,43 +156,43 @@
               </h2>
 
               <div class="luxury-amenities-list">
-                <div v-if="roomDetail.wifi" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.wifi)" class="luxury-amenity-pill">
                   <i class="im im-icon-Wifi"></i>
                   <span>Internet không dây (Wifi tốc độ cao)</span>
                 </div>
-                <div v-if="roomDetail.pool" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.pool)" class="luxury-amenity-pill">
                   <i class="im im-icon-Swimming"></i>
                   <span>Hồ bơi</span>
                 </div>
-                <div v-if="roomDetail.hotTub" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.hotTub)" class="luxury-amenity-pill">
                   <i class="im im-icon-Bathtub"></i>
                   <span>Bồn tắm nước nóng</span>
                 </div>
-                <div v-if="roomDetail.cableTV" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.cableTV)" class="luxury-amenity-pill">
                   <i class="im im-icon-Old-TV"></i>
                   <span>Truyền hình cáp</span>
                 </div>
-                <div v-if="roomDetail.elevator" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.elevator)" class="luxury-amenity-pill">
                   <i class="im im-icon-Building"></i>
                   <span>Thang máy trong tòa nhà</span>
                 </div>
-                <div v-if="roomDetail.heating" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.heating)" class="luxury-amenity-pill">
                   <i class="im im-icon-Sun"></i>
                   <span>Hệ thống sưởi ấm</span>
                 </div>
-                <div v-if="roomDetail.indoorFireplace" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.indoorFireplace)" class="luxury-amenity-pill">
                   <i class="im im-icon-Fire-Flame"></i>
                   <span>Lò sưởi trong nhà</span>
                 </div>
-                <div v-if="roomDetail.dryer" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.dryer)" class="luxury-amenity-pill">
                   <i class="im im-icon-Hair"></i>
                   <span>Máy sấy</span>
                 </div>
-                <div v-if="roomDetail.gym" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.gym)" class="luxury-amenity-pill">
                   <i class="im im-icon-Dumbbell"></i>
                   <span>Phòng tập thể dục</span>
                 </div>
-                <div v-if="roomDetail.kitchen" class="luxury-amenity-pill">
+                <div v-if="isAmenityAvailable(roomDetail.kitchen)" class="luxury-amenity-pill">
                   <i class="im im-icon-Home"></i>
                   <span>Nhà bếp</span>
                 </div>
@@ -333,7 +336,7 @@
               </div>
 
               <div class="luxury-booking-form">
-                <div class="luxury-form-group">
+                <div v-if="maxGuestsOptions.length" class="luxury-form-group">
                   <label>Số lượng khách dự kiến</label>
                   <div class="select-input-wrap">
                     <select v-model="selectedGuests">
@@ -416,6 +419,21 @@ export default {
     const deletingReviewId = ref(null);
     const deleteReviewError = ref("");
     const deleteReviewSuccess = ref("");
+
+    const isDisplayableText = (value) =>
+      typeof value === "string" && value.trim().length > 0;
+    const toFiniteNumber = (value) => {
+      if (typeof value !== "number" && typeof value !== "string") return null;
+      if (typeof value === "string" && value.trim() === "") return null;
+
+      const number = Number(value);
+      return Number.isFinite(number) ? number : null;
+    };
+    const isDisplayableRoomCount = (value) => {
+      const count = toFiniteNumber(value);
+      return count !== null && Number.isInteger(count) && count > 0;
+    };
+    const isAmenityAvailable = (value) => value === true;
 
     const currentUserId = computed(() => {
       const user =
@@ -594,10 +612,17 @@ export default {
     );
     const roomAddress = computed(() => {
       const location = roomDetail.value.location;
-      if (!location) return "";
+      if (
+        !location ||
+        typeof location !== "object" ||
+        Array.isArray(location)
+      ) {
+        return "";
+      }
 
       return [location.name, location.province, location.country]
-        .filter(Boolean)
+        .filter(isDisplayableText)
+        .map((value) => value.trim())
         .join(", ");
     });
 
@@ -607,11 +632,13 @@ export default {
       const responseRoomId = r && (r.id ?? r._id);
       return Boolean(
         r &&
+          typeof r === "object" &&
+          !Array.isArray(r) &&
           route.params.roomId &&
           responseRoomId !== undefined &&
           responseRoomId !== null &&
           String(responseRoomId) === String(route.params.roomId) &&
-          r.name
+          isDisplayableText(r.name)
       );
     });
 
@@ -646,7 +673,7 @@ export default {
             resultRoomId === undefined ||
             resultRoomId === null ||
             String(resultRoomId) !== String(routeRoomId) ||
-            !result.name
+            !isDisplayableText(result.name)
           ) {
             loadError.value = "Không tìm thấy thông tin phòng cho mã này.";
             return;
@@ -682,7 +709,7 @@ export default {
     // The detail API provides one room image, not a gallery of separate photos.
     const galleryImages = computed(() => {
       const apiImage = roomDetail.value.image;
-      return apiImage ? [apiImage] : [];
+      return isDisplayableText(apiImage) ? [apiImage] : [];
     });
 
     watch(
@@ -697,43 +724,53 @@ export default {
 
     const hasQuickSpecs = computed(() => {
       const room = roomDetail.value;
-      return Boolean(room.guests || room.bedRoom || room.bath);
+      return (
+        isDisplayableRoomCount(room.guests) ||
+        isDisplayableRoomCount(room.bedRoom) ||
+        isDisplayableRoomCount(room.bath)
+      );
     });
 
     const hasAmenities = computed(() => {
       const room = roomDetail.value;
       return Boolean(
-        room.wifi ||
-        room.pool ||
-        room.hotTub ||
-        room.cableTV ||
-        room.elevator ||
-        room.heating ||
-        room.indoorFireplace ||
-        room.dryer ||
-        room.gym ||
-        room.kitchen
+        isAmenityAvailable(room.wifi) ||
+        isAmenityAvailable(room.pool) ||
+        isAmenityAvailable(room.hotTub) ||
+        isAmenityAvailable(room.cableTV) ||
+        isAmenityAvailable(room.elevator) ||
+        isAmenityAvailable(room.heating) ||
+        isAmenityAvailable(room.indoorFireplace) ||
+        isAmenityAvailable(room.dryer) ||
+        isAmenityAvailable(room.gym) ||
+        isAmenityAvailable(room.kitchen)
       );
     });
 
     const maxGuestsOptions = computed(() => {
-      const max = Number(roomDetail.value.guests) || 2;
+      const max = toFiniteNumber(roomDetail.value.guests);
+      if (
+        max === null ||
+        !Number.isSafeInteger(max) ||
+        max < 1
+      ) {
+        return [];
+      }
       return Array.from(
-        { length: Math.max(max, 1) },
+        { length: max },
         (_, index) => index + 1
       );
     });
 
     const formatPrice = (value) => {
-      if (value === undefined || value === null || value === "") {
-        return "Liên hệ";
-      }
-
-      return Number(value).toLocaleString("vi-VN");
+      const price = toFiniteNumber(value);
+      return price === null ? "Liên hệ" : price.toLocaleString("vi-VN");
     };
 
     const handleImageError = (event) => {
-      event.target.style.display = "none";
+      if (event && event.target && event.target.style) {
+        event.target.style.display = "none";
+      }
     };
 
     return {
@@ -745,6 +782,9 @@ export default {
       activeMainImage,
       hasQuickSpecs,
       hasAmenities,
+      isDisplayableText,
+      isDisplayableRoomCount,
+      isAmenityAvailable,
       maxGuestsOptions,
       selectedGuests,
       isLoading,

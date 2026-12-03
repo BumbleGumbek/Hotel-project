@@ -1,0 +1,83 @@
+{
+  "planHash": "7d3075d0e2215296719d072b328fdf3be7c5d4eab0d949d76dc815a32eeca36d",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-02T12:32:24.1683827Z",
+  "retryCount": 1,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "client-builds",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E app-airbnb@0.1.0 build E:\\DOWNLOAD\\hotel-project\\hotel-project-1\\airbnb\\chapter-6-project-airbnb\\client\r\n\u003E vue-cli-service build\r\n\r\nBrowserslist: caniuse-lite is outdated. Please run:\r\n  npx browserslist@latest --update-db\r\n  Why you should do it regularly: https://github.com/browserslist/browserslist#browsers-data-updating\r\n\r\n-  Building for production...\r\n WARNING  Compiled with 3 warnings7:32:23 PM\r\n\r\n warning  \r\n\r\nasset size limit: The following asset(s) exceed the recommended size limit (244 KiB).\r\nThis can impact web performance.\r\nAssets: \r\n  css/style.css (409 KiB)\r\n  fonts/fontawesome-webfont.svg (357 KiB)\r\n  images/hotel/hotel-logo.png (335 KiB)\r\n  fonts/iconsmind.woff (1.12 MiB)\r\n  fonts/iconsmind.eot (1.12 MiB)\r\n  fonts/iconsmind.ttf (1.12 MiB)\r\n  images/hotel/corridor.jpg (1.17 MiB)\r\n  images/hotel/bathroom.jpg (1.32 MiB)\r\n  images/hotel/room-detail.jpg (1.39 MiB)\r\n  images/hotel/lounge.jpg (1.41 MiB)\r\n  images/hotel/reception.jpg (1.23 MiB)\r\n  images/hotel/room-vip-suite.jpg (1.5 MiB)\r\n  images/hotel/room-vip-lounge.jpg (1.48 MiB)\r\n  images/hotel/room-standard.jpg (1.34 MiB)\r\n  images/hotel/room-vip-bedroom.jpg (1.36 MiB)\r\n  images/hotel/room-vip.jpg (1.31 MiB)\r\n  images/hotel/room-premium.jpg (1.5 MiB)\r\n  images/hotel/hotel-exterior.jpg (1.59 MiB)\r\n  fonts/iconsmind.svg (3.52 MiB)\r\n\r\n warning  \r\n\r\nentrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.\r\nEntrypoints:\r\n  app (502 KiB)\r\n      js/chunk-vendors.c23cf809.js\r\n      css/app.d13fadc1.css\r\n      js/app.0af625c4.js\r\n\r\n\r\n warning  \r\n\r\nwebpack performance recommendations: \r\nYou can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.\r\nFor more info visit https://webpack.js.org/guides/code-splitting/\r\n\r\n  File                                      Size             Gzipped\r\n\r\n  dist\\scripts\\leaflet.min.js               138.51 KiB       39.90 KiB\r\n  dist\\scripts\\themepunch.tools.min.js      98.44 KiB        34.11 KiB\r\n  dist\\scripts\\jquery-3.6.0.min.js          87.40 KiB        30.22 KiB\r\n  dist\\scripts\\moment.min.js                50.26 KiB        16.62 KiB\r\n  dist\\scripts\\themepunch.revolution.min    47.37 KiB        13.71 KiB\r\n  .js\r\n  dist\\scripts\\slick.min.js                 40.97 KiB        9.92 KiB\r\n  dist\\scripts\\isotope.min.js               39.90 KiB        10.78 KiB\r\n  dist\\scripts\\jquery-ui.min.js             35.81 KiB        9.84 KiB\r\n  dist\\scripts\\leaflet-markercluster.min    32.93 KiB        8.42 KiB\r\n  .js\r\n  dist\\scripts\\extensions\\revolution.ext    29.24 KiB        8.10 KiB\r\n  ension.layeranimation.min.js\r\n  dist\\scripts\\extensions\\revolution.ext    27.47 KiB        6.47 KiB\r\n  ension.slideanims.min.js\r\n  dist\\scripts\\chosen.min.js                26.75 KiB        6.44 KiB\r\n  dist\\scripts\\mmenu.min.js                 23.99 KiB        6.75 KiB\r\n  dist\\scripts\\extensions\\revolution.ext    23.56 KiB        6.39 KiB\r\n  ension.navigation.min.js\r\n  dist\\scripts\\magnific-popup.min.js        20.64 KiB        7.50 KiB\r\n  dist\\scripts\\extensions\\revolution.ext    20.32 KiB        5.12 KiB\r\n  ension.video.min.js\r\n  dist\\scripts\\leaflet-gesture-handling.    17.92 KiB        6.03 KiB\r\n  min.js\r\n  dist\\scripts\\counterup.min.js             14.06 KiB        4.54 KiB\r\n  dist\\scripts\\jquery-migrate-3.3.2.min.    10.96 KiB        4.07 KiB\r\n  js\r\n  dist\\scripts\\jpanelmenu.min.js            9.26 KiB         2.72 KiB\r\n  dist\\scripts\\parallax.min.js              9.13 KiB         2.77 KiB\r\n  dist\\scripts\\extensions\\revolution.ext    8.36 KiB         2.44 KiB\r\n  ension.parallax.min.js\r\n  dist\\scripts\\rangeslider.min.js           7.98 KiB         2.62 KiB\r\n  dist\\scripts\\waypoints.min.js             7.86 KiB         2.56 KiB\r\n  dist\\scripts\\extensions\\revolution.ext    7.19 KiB         2.41 KiB\r\n  ension.carousel.min.js\r\n  dist\\scripts\\extensions\\revolution.ext    6.63 KiB         2.07 KiB\r\n  ension.actions.min.js\r\n  dist\\scripts\\extensions\\revolution.ext    5.94 KiB         1.70 KiB\r\n  ension.migration.min.js\r\n  dis\n\u2026[truncated]",
+        "durationMs": 9950
+      },
+      {
+        "name": "direct-routes-200",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "All direct routes returned HTTP 200\r\n",
+        "durationMs": 143
+      }
+    ],
+    "executions": [
+      {
+        "source": "devServer",
+        "resolvedExecutable": "C:\\Users\\Dell 7420\\AppData\\Local\\Author Software\\nvm\\.nodejs\\npm.EXE",
+        "args": [
+          "run",
+          "serve",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "8088",
+          "--no-progress"
+        ],
+        "cwd": "E:\\DOWNLOAD\\hotel-project\\hotel-project-1\\airbnb\\chapter-6-project-airbnb\\client",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "client-builds",
+        "resolvedExecutable": "C:\\Users\\Dell 7420\\AppData\\Local\\Author Software\\nvm\\.nodejs\\npm.EXE",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "E:\\DOWNLOAD\\hotel-project\\hotel-project-1\\airbnb\\chapter-6-project-airbnb\\client",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "direct-routes-200",
+        "resolvedExecutable": "C:\\Users\\Dell 7420\\AppData\\Local\\Author Software\\nvm\\.nodejs\\node.EXE",
+        "args": [
+          "-e",
+          "const http=require(\u0027http\u0027);const routes=[\u0027/admin\u0027,\u0027/admin/rooms\u0027,\u0027/admin/locations\u0027,\u0027/admin/users\u0027,\u0027/admin/bookings\u0027,\u0027/\u0027,\u0027/blog\u0027,\u0027/rooms\u0027,\u0027/room-detail/1\u0027,\u0027/contact\u0027,\u0027/sign-in\u0027,\u0027/sign-up\u0027,\u0027/booking/1\u0027,\u0027/user-profile/1\u0027];Promise.all(routes.map(path=\u003Enew Promise((resolve,reject)=\u003E{const req=http.get({hostname:\u0027127.0.0.1\u0027,port:8088,path,headers:{accept:\u0027text/html\u0027}},res=\u003E{res.resume();if(res.statusCode===200)resolve();else reject(new Error(path\u002B\u0027 returned HTTP \u0027\u002Bres.statusCode));});req.on(\u0027error\u0027,reject);}))).then(()=\u003Econsole.log(\u0027All direct routes returned HTTP 200\u0027)).catch(error=\u003E{console.error(error);process.exitCode=1;});"
+        ],
+        "cwd": "E:\\DOWNLOAD\\hotel-project\\hotel-project-1\\airbnb\\chapter-6-project-airbnb\\client",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

@@ -13,6 +13,15 @@ const decodeJwtPayload = (token) => {
   }
 };
 
+const isTokenExpired = (token) => {
+  const payload = decodeJwtPayload(token);
+  return (
+    payload &&
+    typeof payload.exp === "number" &&
+    payload.exp * 1000 <= Date.now()
+  );
+};
+
 const normalizeUserLogin = (payload) => {
   if (!payload || typeof payload !== "object") return null;
 
@@ -154,7 +163,7 @@ const actions = {
     }
 
     const userLogin = normalizeUserLogin(parsedLogin);
-    if (!userLogin) {
+    if (!userLogin || isTokenExpired(userLogin.token)) {
       localStorage.removeItem("userLogin");
       commit("setUserLoginFromLocalStorage", {});
       return;
