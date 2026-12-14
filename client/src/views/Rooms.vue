@@ -6,7 +6,7 @@
         <div class="col-md-12">
           <div class="luxury-rooms-header">
             <span class="luxury-header-eyebrow">Trải nghiệm lưu trú</span>
-            <h1 class="luxury-header-title">Khám phá nơi lưu trú</h1>
+            <h1 class="luxury-header-title">Khám phá phòng khách sạn</h1>
             <div class="luxury-header-divider"></div>
             <p class="luxury-header-desc">
               Tìm không gian phù hợp cho hành trình và điểm đến của bạn.
@@ -23,9 +23,7 @@
         <h2>Tiêu chí tìm kiếm</h2>
         <p>{{ searchSummary.join(" · ") }}</p>
         <p v-if="hasUnsupportedFilters" class="search-filter-notice">
-          Danh sách hiện được lọc theo điểm đến. API hiện tại chưa hỗ trợ lọc
-          theo ngày nhận/trả phòng hoặc số khách; các tiêu chí này vẫn được giữ
-          trong URL nhưng chưa dùng để loại nơi lưu trú.
+          Danh sách phòng được lọc theo điểm đến bạn đã chọn. Ngày nhận phòng, ngày trả phòng và số khách hiện chưa được áp dụng để lọc phòng trống.
         </p>
       </section>
 

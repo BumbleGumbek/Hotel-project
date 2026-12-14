@@ -5,8 +5,8 @@
         <h2>
           {{
             locationName
-              ? `Nơi lưu trú tại ${locationName}`
-              : "Danh sách nơi lưu trú"
+              ? `Phòng khách sạn tại ${locationName}`
+              : "Danh sách phòng khách sạn"
           }}
         </h2>
         <span v-if="keyword" class="active-category-tag">
@@ -58,8 +58,8 @@
       <p>
         {{
           keyword
-            ? "Không có nơi lưu trú nào khớp với từ khóa. Vui lòng thử tìm kiếm khác."
-            : "Hiện chưa có nơi lưu trú nào tại địa điểm này."
+            ? "Không có phòng nào khớp với từ khóa. Vui lòng thử tìm kiếm khác."
+            : "Hiện chưa có phòng nào tại địa điểm này."
         }}
       </p>
     </div>

@@ -9,12 +9,11 @@
         <div class="row">
           <div class="col-md-12">
             <h2 class="luxury-title">
-              Tìm nơi lưu trú cho hành trình tiếp theo
+              Tìm phòng khách sạn cho hành trình tiếp theo
             </h2>
 
             <h4 class="luxury-subtitle">
-              Khám phá những chỗ ở đáng nhớ và điểm đến tuyệt vời dành riêng cho
-              bạn.
+              Khám phá những phòng khách sạn tiện nghi và điểm đến tuyệt vời dành riêng cho bạn.
             </h4>
 
             <the-main-search :locations="locations"></the-main-search>

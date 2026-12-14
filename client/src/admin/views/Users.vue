@@ -665,7 +665,9 @@ p {
 
 .search-field {
   display: block;
-  width: min(100%, 460px);
+  flex: 1 1 260px;
+  max-width: 440px;
+  min-width: 0;
 }
 
 .search-field input,
@@ -682,6 +684,7 @@ p {
   font-size: 14px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
 }
 
 .search-field input:focus,

@@ -126,7 +126,7 @@
 
     <button class="search-button" type="button" @click="handleSearch">
       <i class="fa fa-search"></i>
-      Tìm chỗ ở
+      Tìm phòng
     </button>
 
     <p v-if="errorMessage" class="search-error" role="alert">
@@ -250,7 +250,7 @@ export default {
 
       const locationId = location && (location.id || location._id);
       if (!locationId) {
-        errorMessage.value = "Địa điểm này chưa có mã để tìm chỗ ở.";
+        errorMessage.value = "Không thể tìm kiếm với địa điểm đã chọn. Vui lòng chọn địa điểm khác.";
         return;
       }
 

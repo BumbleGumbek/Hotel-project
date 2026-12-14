@@ -39,6 +39,11 @@ export default {
           description: "Xem và quản lý tài khoản người dùng",
           to: "/admin/users",
         },
+        {
+          title: "Quản lý đặt phòng",
+          description: "Xem và quản lý các đơn đặt phòng",
+          to: "/admin/bookings"
+        },
       ],
     };
   },

@@ -19,7 +19,7 @@
         class="luxury-booking-card luxury-room-load-state"
         role="status"
       >
-        Đang tải thông tin chỗ ở...
+        Đang tải thông tin phòng...
       </section>
       <section
         v-else-if="roomLoadError"
@@ -174,7 +174,7 @@
             <div class="luxury-summary-room-media">
               <img v-if="roomDetail.image" :src="roomDetail.image" :alt="roomDetail.name" loading="lazy" />
               <div v-else class="luxury-summary-image-empty">
-                Chưa có hình ảnh cho chỗ ở này.
+                Chưa có hình ảnh cho phòng này.
               </div>
             </div>
 
@@ -274,7 +274,7 @@ export default {
 
         if (!roomId) {
           isLoadingRoom.value = false;
-          roomLoadError.value = "Không tìm thấy mã chỗ ở.";
+          roomLoadError.value = "Không tìm thấy thông tin phòng cần đặt.";
           return;
         }
 
@@ -287,16 +287,16 @@ export default {
 
           const resultRoomId = result && (result.id ?? result._id);
           if (!resultRoomId || String(resultRoomId) !== String(roomId)) {
-            roomLoadError.value = "Không tìm thấy thông tin chỗ ở.";
+            roomLoadError.value = "Không tìm thấy thông tin phòng.";
             return;
           }
 
           store.commit("rooms/setRoomDetailMutation", result);
         } catch (error) {
           if (requestId !== roomRequestId) return;
-          console.error("Lỗi lấy chi tiết chỗ ở:", error);
+          console.error("Lỗi lấy chi tiết phòng:", error);
           roomLoadError.value =
-            "Không thể tải thông tin chỗ ở. Vui lòng thử lại sau.";
+            "Không thể tải thông tin phòng. Vui lòng thử lại sau.";
         } finally {
           if (requestId === roomRequestId) {
             isLoadingRoom.value = false;

@@ -340,6 +340,7 @@ p {
 
 .bookings-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin-bottom: 14px;
@@ -347,7 +348,9 @@ p {
 
 .search-field {
   display: block;
-  width: min(100%, 440px);
+  flex: 1 1 260px;
+  max-width: 440px;
+  min-width: 0;
 }
 
 .search-field input,
@@ -363,6 +366,7 @@ p {
   font-size: 14px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
 }
 
 .search-field input:focus,
@@ -655,10 +659,6 @@ tbody tr:hover {
 @media (max-width: 900px) {
   .bookings-toolbar {
     flex-wrap: wrap;
-  }
-
-  .search-field {
-    width: calc(100% - 224px);
   }
 
   .result-count {

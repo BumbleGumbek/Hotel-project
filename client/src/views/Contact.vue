@@ -2,22 +2,20 @@
   <div class="hotel-contact-page">
     <section class="hotel-contact-heading">
       <div class="container">
-        <span class="hotel-contact-label">CONTACT US</span>
+        <span class="hotel-contact-label">LIÊN HỆ</span>
         <h1>Liên hệ với chúng tôi</h1>
         <p>
-          Trang này hiện chưa kết nối hệ thống tiếp nhận liên hệ. Nội dung bạn
-          nhập sẽ không được gửi đi.
+          Chức năng gửi yêu cầu liên hệ trực tuyến hiện đang được hoàn thiện. Nội dung bạn nhập trên biểu mẫu này tạm thời chưa được gửi đi.
         </p>
       </div>
     </section>
 
     <section class="container hotel-contact-content">
       <div class="hotel-contact-info">
-        <span class="hotel-contact-label">WE ARE HERE TO HELP</span>
+        <span class="hotel-contact-label">HỖ TRỢ KHÁCH HÀNG</span>
         <h2>Chúng tôi có thể hỗ trợ bạn điều gì?</h2>
         <p>
-          Biểu mẫu bên cạnh hiện chỉ cho phép nhập thông tin để kiểm tra dữ
-          liệu; StayFinder chưa có chức năng gửi hoặc lưu lời nhắn.
+          StayFinder hiện chưa hỗ trợ tiếp nhận và lưu trữ lời nhắn trực tuyến. Bạn vẫn có thể xem trước biểu mẫu bên cạnh; tính năng gửi yêu cầu sẽ được mở khi hoàn tất kết nối.
         </p>
       </div>
 

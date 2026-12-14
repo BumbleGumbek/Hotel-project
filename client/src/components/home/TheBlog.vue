@@ -4,7 +4,7 @@
       <div class="hotel-home-guide-heading">
         <span>STAYFINDER | KHÁM PHÁ LƯU TRÚ</span>
         <h3>Cẩm nang lưu trú</h3>
-        <p>Thông tin về tìm kiếm và đặt chỗ lưu trú tại nhiều địa điểm.</p>
+        <p>Thông tin về tìm kiếm và đặt phòng khách sạn tại nhiều địa điểm.</p>
       </div>
 
       <div class="hotel-home-guide-empty">

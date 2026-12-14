@@ -8,7 +8,7 @@
             <h3>StayFinder</h3>
             <span class="brand-sub">Tìm kiếm &amp; đặt phòng</span>
             <p>
-              Khám phá và đặt chỗ lưu trú tại nhiều địa điểm, với những lựa chọn phù hợp cho mỗi hành trình.
+              Khám phá và đặt phòng khách sạn tại nhiều địa điểm, với những lựa chọn phù hợp cho mỗi hành trình.
             </p>
           </div>
         </div>
@@ -67,7 +67,7 @@
       <div class="row">
         <div class="col-md-12">
           <div class="luxury-footer-bottom">
-            © 2026 StayFinder. Nền tảng tìm kiếm và đặt phòng lưu trú.
+            © 2026 StayFinder. Nền tảng tìm kiếm và đặt phòng khách sạn.
           </div>
         </div>
       </div>

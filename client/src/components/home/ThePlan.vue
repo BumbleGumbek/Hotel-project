@@ -4,7 +4,7 @@
       <div class="hotel-plan-heading">
         <h3>Lên kế hoạch cho chuyến đi</h3>
         <p>
-          Từ cảm hứng điểm đến đến nơi lưu trú phù hợp, hành trình của bạn bắt
+          Từ việc chọn điểm đến tới đặt phòng khách sạn phù hợp, hành trình của bạn bắt
           đầu thật dễ dàng.
         </p>
       </div>
@@ -22,19 +22,19 @@
 
         <div class="hotel-plan-card">
           <div class="hotel-plan-icon">02</div>
-          <h4>Tìm chỗ ở phù hợp</h4>
-          <p>Chọn điểm đến để xem các lựa chọn lưu trú đang có tại khu vực.</p>
-          <router-link to="/">Tìm chỗ ở</router-link>
+          <h4>Tìm phòng phù hợp</h4>
+          <p>Chọn điểm đến để xem các lựa chọn phòng khách sạn đang có tại khu vực.</p>
+          <router-link to="/">Tìm phòng</router-link>
         </div>
 
         <div class="hotel-plan-card">
           <div class="hotel-plan-icon">03</div>
-          <h4>Đặt chỗ và sẵn sàng đi</h4>
+          <h4>Đặt phòng và sẵn sàng đi</h4>
           <p>
-            Xem chi tiết nơi lưu trú, xác nhận thông tin và chuẩn bị cho chuyến
+            Xem chi tiết phòng khách sạn, xác nhận thông tin và chuẩn bị cho chuyến
             đi.
           </p>
-          <router-link to="/rooms">Xem nơi lưu trú</router-link>
+          <router-link to="/rooms">Xem phòng khách sạn</router-link>
         </div>
       </div>
     </div>

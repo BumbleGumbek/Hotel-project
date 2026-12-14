@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="vi">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <link rel="icon" href="<%= BASE_URL %>favicon.ico" />
-    <title><%= htmlWebpackPlugin.options.title %></title>
+    <!-- <link rel="icon" href="<%= BASE_URL %>favicon.ico" /> -->
+    <title>StayFinder - Đặt phòng khách sạn</title>
     <!-- CSS
 ================================================== -->
     <link rel="stylesheet" href="/css/style.css" />
@@ -14,9 +14,7 @@
   <body>
     <noscript>
       <strong
-        >We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work
-        properly without JavaScript enabled. Please enable it to
-        continue.</strong
+        >Rất tiếc, StayFinder cần bật JavaScript để hoạt động bình thường. Vui lòng bật JavaScript trên trình duyệt để tiếp tục.</strong
       >
     </noscript>
     <div id="app"></div>
@@ -51,22 +49,7 @@
     <script src="scripts/leaflet-autocomplete.js"></script>
     <script src="scripts/leaflet-control-geocoder.js"></script>
 
-    <!-- Typed Script -->
-    <script type="text/javascript" src="scripts/typed.js"></script>
-    <script>
-      var typed = new Typed(".typed-words", {
-        strings: ["Khách sạn cao cấp", "Phòng nghỉ tiện nghi", "Không gian nghỉ dưỡng"],
-        typeSpeed: 80,
-        backSpeed: 80,
-        backDelay: 4000,
-        startDelay: 1000,
-        loop: true,
-        showCursor: true,
-      });
-    </script>
 
-    <!-- Style Switcher
-================================================== -->
     <script src="scripts/switcher.js"></script>
 
     <!-- built files will be auto injected -->

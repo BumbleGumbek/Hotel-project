@@ -7,11 +7,11 @@
           <router-link to="/" class="luxury-brand-link">
             <img
               src="/images/hotel/hotel-logo.png"
-              alt="Logo khách sạn"
+              alt="Logo StayFinder"
               />
             <div class="luxury-brand-title-box">
               <span class="luxury-brand-title">StayFinder</span>
-              <span class="luxury-brand-subtitle">Khám phá &amp; đặt chỗ</span>
+              <span class="luxury-brand-subtitle">Đặt phòng khách sạn</span>
             </div>
           </router-link>
         </div>
@@ -96,10 +96,10 @@
           <button
             class="luxury-mobile-toggle-btn"
             type="button"
-            aria-label="Toggle navigation"
+            aria-label="Mở hoặc đóng menu điều hướng"
             @click="toggleMobileMenu"
           >
-            <i class="im im-icon-Line-Chart" style="transform: rotate(90deg);"></i>
+            <i class="fa fa-bars" aria-hidden="true"></i>
           </button>
         </div>
       </div>

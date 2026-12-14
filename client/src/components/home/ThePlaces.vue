@@ -57,7 +57,7 @@
             </span>
             <h3>{{ location.name }}</h3>
             <span class="destination-explore">
-              Khám phá chỗ ở
+              Khám phá phòng khách sạn
               <i class="im im-icon-Right-2"></i>
             </span>
           </div>
