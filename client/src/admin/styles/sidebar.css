@@ -1,0 +1,38 @@
+.admin-sidebar {
+  flex: 0 0 230px;
+  padding: 24px 14px;
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+}
+
+.admin-sidebar nav {
+  display: grid;
+  gap: 6px;
+}
+
+.nav-link {
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #475569;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.router-link-exact-active {
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+@media (max-width: 640px) {
+  .admin-sidebar {
+    flex-basis: auto;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .admin-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -11,26 +11,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.admin-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 64px;
-  padding: 0 28px;
-  color: #fff;
-  background: #172554;
-}
-
-.brand {
-  color: inherit;
-  font-size: 20px;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.header-label {
-  color: #c7d2fe;
-  font-size: 14px;
-}
-</style>
+<style scoped src="../styles/header.css"></style>

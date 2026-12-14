@@ -19,6 +19,15 @@
     >
       <span>{{ notice.message }}</span>
       <button
+        v-if="loadError && users.length > 0"
+        class="notice-retry"
+        type="button"
+        :disabled="isLoading"
+        @click="loadUsers"
+      >
+        {{ isLoading ? "Đang tải..." : "Thử tải lại" }}
+      </button>
+      <button
         class="notice-close"
         type="button"
         aria-label="Đóng thông báo"
@@ -43,7 +52,23 @@
       </p>
     </div>
 
-    <div v-if="filteredUsers.length" class="table-card">
+    <div v-if="isLoading" class="empty-state" role="status">
+      <h2>Đang tải danh sách người dùng...</h2>
+    </div>
+
+    <div
+      v-else-if="loadError && users.length === 0"
+      class="empty-state"
+      role="alert"
+    >
+      <h2>Không thể tải danh sách người dùng</h2>
+      <p>{{ loadError }}</p>
+      <button class="button button-secondary" type="button" @click="loadUsers">
+        Thử tải lại
+      </button>
+    </div>
+
+    <div v-else-if="filteredUsers.length" class="table-card">
       <div class="table-scroll">
         <table>
           <thead>
@@ -59,13 +84,13 @@
           <tbody>
             <tr v-for="user in filteredUsers" :key="user.id">
               <td class="user-id">#{{ user.id }}</td>
-              <td class="user-name">{{ user.name }}</td>
-              <td class="user-email">{{ user.email }}</td>
-              <td>{{ user.phone }}</td>
+              <td class="user-name">{{ user.name || "—" }}</td>
+              <td class="user-email">{{ user.email || "—" }}</td>
+              <td>{{ user.phone || "—" }}</td>
               <td>
                 <span
                   class="account-badge"
-                  :class="`account-${user.type.toLowerCase()}`"
+                  :class="accountTypeClass(user.type)"
                 >
                   {{ accountTypeLabel(user.type) }}
                 </span>
@@ -149,45 +174,74 @@
           </button>
         </header>
 
-        <dl class="user-details">
-          <div>
-            <dt>ID</dt>
-            <dd>#{{ selectedUser.id }}</dd>
-          </div>
-          <div>
-            <dt>Họ tên</dt>
-            <dd>{{ selectedUser.name }}</dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>{{ selectedUser.email }}</dd>
-          </div>
-          <div>
-            <dt>Số điện thoại</dt>
-            <dd>{{ selectedUser.phone }}</dd>
-          </div>
-          <div>
-            <dt>Loại tài khoản</dt>
-            <dd>{{ accountTypeLabel(selectedUser.type) }}</dd>
-          </div>
-        </dl>
-
-        <footer class="form-actions">
+        <p v-if="isDetailLoading" class="field-help" role="status">
+          Đang tải thông tin người dùng...
+        </p>
+        <div v-else-if="detailError" class="empty-state" role="alert">
+          <p>{{ detailError }}</p>
           <button
             class="button button-secondary"
             type="button"
-            @click="closeDetails"
+            @click="loadUserDetail(selectedUser.id)"
           >
-            Đóng
+            Thử tải lại
           </button>
-          <button
-            class="button button-primary"
-            type="button"
-            @click="editSelectedUser"
-          >
-            Chỉnh sửa
-          </button>
-        </footer>
+        </div>
+        <template v-else>
+          <dl class="user-details">
+            <div>
+              <dt>ID</dt>
+              <dd>#{{ selectedUser.id }}</dd>
+            </div>
+            <div>
+              <dt>Họ tên</dt>
+              <dd>{{ selectedUser.name || "—" }}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{{ selectedUser.email || "—" }}</dd>
+            </div>
+            <div>
+              <dt>Số điện thoại</dt>
+              <dd>{{ selectedUser.phone || "—" }}</dd>
+            </div>
+            <div>
+              <dt>Loại tài khoản</dt>
+              <dd>{{ accountTypeLabel(selectedUser.type) }}</dd>
+            </div>
+            <div>
+              <dt>Ngày sinh</dt>
+              <dd>{{ selectedUser.birthday || "—" }}</dd>
+            </div>
+            <div>
+              <dt>Giới tính</dt>
+              <dd>
+                {{ selectedUser.gender === null ? "—" : selectedUser.gender }}
+              </dd>
+            </div>
+            <div>
+              <dt>Địa chỉ</dt>
+              <dd>{{ selectedUser.address || "—" }}</dd>
+            </div>
+          </dl>
+
+          <footer class="form-actions">
+            <button
+              class="button button-secondary"
+              type="button"
+              @click="closeDetails"
+            >
+              Đóng
+            </button>
+            <button
+              class="button button-primary"
+              type="button"
+              @click="editSelectedUser"
+            >
+              Chỉnh sửa
+            </button>
+          </footer>
+        </template>
       </section>
     </div>
 
@@ -219,6 +273,9 @@
         </header>
 
         <form class="user-form" novalidate @submit.prevent="saveUser">
+          <p v-if="formError" class="form-error" role="alert">
+            {{ formError }}
+          </p>
           <div class="form-field">
             <label for="user-name">Họ tên <span>*</span></label>
             <input
@@ -232,14 +289,13 @@
           </div>
 
           <div class="form-field">
-            <label for="user-email">Email <span>*</span></label>
+            <label for="user-email">Email</label>
             <input
               id="user-email"
               v-model="userForm.email"
               type="email"
               maxlength="254"
-              placeholder="ten@example.com"
-              required
+              readonly
             />
           </div>
 
@@ -256,23 +312,59 @@
           </div>
 
           <div class="form-field">
-            <label for="user-type">Loại tài khoản <span>*</span></label>
-            <select id="user-type" v-model="userForm.type" required>
-              <option value="CLIENT">Người dùng</option>
-              <option value="ADMIN">Quản trị viên</option>
+            <label for="user-birthday">Ngày sinh</label>
+            <input id="user-birthday" v-model="userForm.birthday" type="date" />
+          </div>
+
+          <div class="form-field">
+            <label for="user-gender">Giới tính (giá trị API)</label>
+            <select id="user-gender" v-model="userForm.gender">
+              <option :value="null" disabled>Chưa có dữ liệu</option>
+              <option :value="true">true</option>
+              <option :value="false">false</option>
             </select>
+            <p class="field-help">
+              Swagger chỉ xác định trường này là boolean, không mô tả ý nghĩa
+              của từng giá trị.
+            </p>
+          </div>
+
+          <div class="form-field">
+            <label for="user-address">Địa chỉ</label>
+            <input
+              id="user-address"
+              v-model="userForm.address"
+              type="text"
+              maxlength="255"
+              placeholder="Nhập địa chỉ"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="user-type">Loại tài khoản</label>
+            <input
+              id="user-type"
+              :value="accountTypeLabel(userForm.type)"
+              type="text"
+              readonly
+            />
           </div>
 
           <footer class="form-actions">
             <button
               class="button button-secondary"
               type="button"
+              :disabled="isSaving"
               @click="closeForm"
             >
               Hủy
             </button>
-            <button class="button button-primary" type="submit">
-              Lưu thay đổi
+            <button
+              class="button button-primary"
+              type="submit"
+              :disabled="isSaving"
+            >
+              {{ isSaving ? "Đang lưu..." : "Lưu thay đổi" }}
             </button>
           </footer>
         </form>
@@ -300,6 +392,7 @@
             class="modal-close"
             type="button"
             aria-label="Đóng hộp thoại"
+            :disabled="isDeleting"
             @click="cancelDelete"
           >
             ×
@@ -310,10 +403,14 @@
           <strong>{{ userToDelete && userToDelete.name }}</strong
           >? Thao tác này không thể hoàn tác.
         </p>
+        <p v-if="deleteError" class="form-error" role="alert">
+          {{ deleteError }}
+        </p>
         <footer class="form-actions">
           <button
             class="button button-secondary"
             type="button"
+            :disabled="isDeleting"
             @click="cancelDelete"
           >
             Hủy
@@ -321,9 +418,10 @@
           <button
             class="button button-danger"
             type="button"
+            :disabled="isDeleting"
             @click="confirmDelete"
           >
-            Xóa người dùng
+            {{ isDeleting ? "Đang xóa..." : "Xóa người dùng" }}
           </button>
         </footer>
       </section>
@@ -332,52 +430,42 @@
 </template>
 
 <script>
+import {
+  deleteUserAPI,
+  getUserDetailAPI,
+  getUserListAPI,
+  updateUserAPI,
+} from "../../api/auth";
+
 export default {
   name: "Users",
   data() {
     return {
-      users: [
-        {
-          id: 1,
-          name: "Nguyễn Thùy Linh",
-          email: "linh.nguyen@example.com",
-          phone: "0901 234 567",
-          type: "CLIENT",
-        },
-        {
-          id: 2,
-          name: "Trần Minh Khoa",
-          email: "khoa.tran@example.com",
-          phone: "0912 345 678",
-          type: "CLIENT",
-        },
-        {
-          id: 3,
-          name: "Lê Ngọc Anh",
-          email: "anh.le@example.com",
-          phone: "0934 567 890",
-          type: "ADMIN",
-        },
-        {
-          id: 4,
-          name: "Phạm Quốc Bảo",
-          email: "bao.pham@example.com",
-          phone: "0987 654 321",
-          type: "CLIENT",
-        },
-      ],
+      users: [],
+      isLoading: true,
+      loadError: "",
       searchQuery: "",
       selectedUser: null,
+      isDetailLoading: false,
+      detailError: "",
+      detailRequestId: 0,
       isFormOpen: false,
       editingUserId: null,
+      isSaving: false,
+      formError: "",
       userForm: {
         name: "",
         email: "",
         phone: "",
-        type: "CLIENT",
+        type: null,
+        birthday: "",
+        gender: null,
+        address: "",
       },
       isDeleteConfirmOpen: false,
       userToDelete: null,
+      isDeleting: false,
+      deleteError: "",
       notice: {
         message: "",
         type: "success",
@@ -396,6 +484,9 @@ export default {
       );
     },
   },
+  mounted() {
+    this.loadUsers();
+  },
   methods: {
     normalizeSearchText(value) {
       return String(value || "")
@@ -404,15 +495,144 @@ export default {
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/đ/g, "d");
     },
-    accountTypeLabel(type) {
-      return type === "ADMIN" ? "Quản trị viên" : "Người dùng";
+    normalizeUser(user) {
+      if (
+        !user ||
+        typeof user !== "object" ||
+        Array.isArray(user) ||
+        user.id === undefined ||
+        user.id === null
+      ) {
+        throw new TypeError("API không trả về thông tin người dùng hợp lệ.");
+      }
+      return {
+        id: user.id,
+        name: typeof user.name === "string" ? user.name : "",
+        email: typeof user.email === "string" ? user.email : "",
+        phone: typeof user.phone === "string" ? user.phone : "",
+        type: typeof user.type === "string" ? user.type : null,
+        birthday:
+          typeof user.birthday === "string" ? user.birthday.slice(0, 10) : "",
+        gender: typeof user.gender === "boolean" ? user.gender : null,
+        address: typeof user.address === "string" ? user.address : "",
+      };
     },
-    viewUser(user) {
+    getApiErrorMessage(error, fallback) {
+      const backendMessage =
+        error &&
+        error.response &&
+        error.response.data &&
+        error.response.data.message;
+      if (backendMessage) return backendMessage;
+      if (error && error.message) return `${fallback} ${error.message}`;
+      return fallback;
+    },
+    async loadUsers() {
+      const hadLoadError = Boolean(this.loadError);
+      this.isLoading = true;
+      this.loadError = "";
+      if (hadLoadError && this.notice.type === "error") this.clearNotice();
+
+      const pageSize = 10;
+      const users = [];
+      const seenUserIds = new Set();
+      let page = 1;
+      let hasNextPage = true;
+      try {
+        while (hasNextPage) {
+          const response = await getUserListAPI({
+            page,
+            limit: pageSize,
+          });
+          if (!Array.isArray(response)) {
+            throw new TypeError(
+              "API người dùng không trả về danh sách hợp lệ."
+            );
+          }
+          let addedUsers = 0;
+          response.forEach((user) => {
+            const normalizedUser = this.normalizeUser(user);
+            const id = String(normalizedUser.id);
+            if (!seenUserIds.has(id)) {
+              seenUserIds.add(id);
+              users.push(normalizedUser);
+              addedUsers += 1;
+            }
+          });
+          if (response.length < pageSize) {
+            hasNextPage = false;
+          } else if (addedUsers === 0) {
+            throw new TypeError("Phân trang API người dùng không tiến triển.");
+          } else {
+            page += 1;
+          }
+        }
+
+        this.users = users;
+        if (this.notice.type === "error") this.clearNotice();
+        return true;
+      } catch (error) {
+        this.loadError = this.getApiErrorMessage(
+          error,
+          "Không thể tải danh sách người dùng."
+        );
+        this.showNotice(this.loadError, "error");
+        return false;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    accountTypeLabel(type) {
+      if (type === "ADMIN") return "Quản trị viên";
+      if (type === "CLIENT" || type === "USER") return "Người dùng";
+      return "Chưa xác định";
+    },
+    accountTypeClass(type) {
+      if (type === "ADMIN") return "account-admin";
+      if (type === "CLIENT" || type === "USER") return "account-client";
+      return "account-unknown";
+    },
+    async viewUser(user) {
       this.clearNotice();
-      this.selectedUser = { ...user };
+      this.selectedUser = this.normalizeUser(user);
+      await this.loadUserDetail(user.id);
+    },
+    async loadUserDetail(userId) {
+      const requestId = this.detailRequestId + 1;
+      this.detailRequestId = requestId;
+      this.isDetailLoading = true;
+      this.detailError = "";
+      try {
+        const detail = await getUserDetailAPI(userId);
+        const normalizedUser = this.normalizeUser(detail);
+        if (String(normalizedUser.id) !== String(userId)) {
+          throw new TypeError("API trả về người dùng không khớp ID yêu cầu.");
+        }
+        if (
+          this.detailRequestId === requestId &&
+          this.selectedUser &&
+          String(this.selectedUser.id) === String(userId)
+        ) {
+          this.selectedUser = normalizedUser;
+        }
+      } catch (error) {
+        if (this.detailRequestId === requestId) {
+          this.detailError = this.getApiErrorMessage(
+            error,
+            "Không thể tải thông tin người dùng."
+          );
+        }
+      } finally {
+        if (this.detailRequestId === requestId) {
+          this.isDetailLoading = false;
+        }
+      }
     },
     closeDetails() {
+      this.detailRequestId += 1;
       this.selectedUser = null;
+      this.isDetailLoading = false;
+      this.detailError = "";
     },
     editSelectedUser() {
       if (!this.selectedUser) return;
@@ -421,18 +641,32 @@ export default {
     },
     openEditForm(user) {
       this.clearNotice();
+      this.formError = "";
       this.editingUserId = user.id;
-      this.userForm = { ...user };
+      this.userForm = {
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        type: user.type,
+        birthday: user.birthday || "",
+        gender: user.gender,
+        address: user.address || "",
+      };
       this.isFormOpen = true;
     },
     closeForm() {
+      if (this.isSaving) return;
       this.isFormOpen = false;
       this.editingUserId = null;
+      this.formError = "";
       this.userForm = {
         name: "",
         email: "",
         phone: "",
-        type: "CLIENT",
+        type: null,
+        birthday: "",
+        gender: null,
+        address: "",
       };
     },
     validateUserForm() {
@@ -440,62 +674,101 @@ export default {
         return "Vui lòng nhập họ tên.";
       }
 
-      const email = this.userForm.email.trim();
-      if (!email) {
-        return "Vui lòng nhập email.";
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        return "Vui lòng nhập địa chỉ email hợp lệ.";
-      }
-
       if (!this.userForm.phone || !this.userForm.phone.trim()) {
         return "Vui lòng nhập số điện thoại.";
       }
 
-      if (!["CLIENT", "ADMIN"].includes(this.userForm.type)) {
-        return "Vui lòng chọn loại tài khoản hợp lệ.";
+      if (
+        this.userForm.gender !== null &&
+        typeof this.userForm.gender !== "boolean"
+      ) {
+        return "Giá trị giới tính phải là true hoặc false.";
       }
 
       return "";
     },
-    saveUser() {
+    async saveUser() {
+      if (this.isSaving) return;
       const validationMessage = this.validateUserForm();
       if (validationMessage) {
-        this.showNotice(validationMessage, "error");
+        this.formError = validationMessage;
         return;
       }
 
       const updatedUser = {
         name: this.userForm.name.trim(),
-        email: this.userForm.email.trim().toLocaleLowerCase("vi"),
         phone: this.userForm.phone.trim(),
-        type: this.userForm.type,
+        birthday: this.userForm.birthday,
+        address: this.userForm.address.trim(),
       };
 
-      this.users = this.users.map((user) =>
-        user.id === this.editingUserId ? { ...user, ...updatedUser } : user
-      );
-      this.closeForm();
-      this.showNotice("Đã cập nhật thông tin người dùng.", "success");
+      if (typeof this.userForm.gender === "boolean") {
+        updatedUser.gender = this.userForm.gender;
+      }
+
+      this.isSaving = true;
+      this.formError = "";
+      try {
+        await updateUserAPI(this.editingUserId, updatedUser);
+        this.isSaving = false;
+        this.closeForm();
+        const refreshed = await this.loadUsers();
+        if (refreshed) {
+          this.showNotice("Đã cập nhật thông tin người dùng.", "success");
+        } else {
+          this.showNotice(
+            `Đã cập nhật người dùng nhưng không thể tải lại danh sách. ${this.loadError}`,
+            "error"
+          );
+        }
+      } catch (error) {
+        this.formError = this.getApiErrorMessage(
+          error,
+          "Không thể cập nhật người dùng."
+        );
+      } finally {
+        this.isSaving = false;
+      }
     },
     requestDelete(user) {
       this.clearNotice();
+      this.deleteError = "";
       this.userToDelete = user;
       this.isDeleteConfirmOpen = true;
     },
     cancelDelete() {
+      if (this.isDeleting) return;
       this.isDeleteConfirmOpen = false;
       this.userToDelete = null;
+      this.deleteError = "";
     },
-    confirmDelete() {
-      if (!this.userToDelete) return;
-
+    async confirmDelete() {
+      if (!this.userToDelete || this.isDeleting) return;
       const deletedUserName = this.userToDelete.name;
-      this.users = this.users.filter(
-        (user) => user.id !== this.userToDelete.id
-      );
-      this.cancelDelete();
-      this.showNotice(`Đã xóa tài khoản "${deletedUserName}".`, "success");
+      const userId = this.userToDelete.id;
+      this.isDeleting = true;
+      this.deleteError = "";
+      try {
+        await deleteUserAPI(userId);
+        this.isDeleteConfirmOpen = false;
+        this.userToDelete = null;
+        const refreshed = await this.loadUsers();
+        if (refreshed) {
+          this.showNotice(`Đã xóa tài khoản "${deletedUserName}".`, "success");
+        } else {
+          this.showNotice(
+            `Đã xóa người dùng nhưng không thể tải lại danh sách. ${this.loadError}`,
+            "error"
+          );
+        }
+      } catch (error) {
+        this.deleteError = this.getApiErrorMessage(
+          error,
+          "Không thể xóa người dùng."
+        );
+      } finally {
+        this.isDeleting = false;
+      }
     },
     showNotice(message, type) {
       this.notice = { message, type };
@@ -507,503 +780,5 @@ export default {
 };
 </script>
 
-<style scoped>
-.users-page {
-  max-width: 1440px;
-  margin: 0 auto;
-  color: #2b2520;
-}
-
-.page-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 26px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  color: #a77c32;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-h1,
-h2,
-p {
-  margin-top: 0;
-}
-
-.page-header h1 {
-  margin-bottom: 8px;
-  color: #2b2520;
-  font-size: 30px;
-  line-height: 1.2;
-}
-
-.page-description {
-  margin-bottom: 0;
-  color: #786d62;
-  font-size: 14px;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 9px 14px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.button:focus-visible,
-.modal-close:focus-visible,
-.notice-close:focus-visible {
-  outline: 3px solid rgba(179, 142, 68, 0.35);
-  outline-offset: 2px;
-}
-
-.button-primary {
-  color: #fff;
-  background: #2b2520;
-  border-color: #2b2520;
-}
-
-.button-primary:hover {
-  background: #463a2e;
-  border-color: #463a2e;
-}
-
-.button-secondary {
-  color: #5c5248;
-  background: #fff;
-  border-color: #ded8ce;
-}
-
-.button-secondary:hover {
-  background: #f7f3ed;
-  border-color: #bca77e;
-}
-
-.button-danger {
-  color: #a33030;
-  background: #fff;
-  border-color: #e7c7c7;
-}
-
-.button-danger:hover {
-  color: #fff;
-  background: #a33030;
-  border-color: #a33030;
-}
-
-.notice {
-  position: fixed;
-  z-index: 120;
-  top: 78px;
-  right: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: min(460px, calc(100vw - 32px));
-  padding: 12px 16px;
-  border: 1px solid;
-  border-radius: 8px;
-  box-shadow: 0 8px 26px rgba(43, 37, 32, 0.12);
-  font-size: 14px;
-}
-
-.notice-success {
-  color: #256246;
-  background: #eff8f2;
-  border-color: #c7e5d1;
-}
-
-.notice-error {
-  color: #9c2f2f;
-  background: #fff4f2;
-  border-color: #f0c9c4;
-}
-
-.notice-close,
-.modal-close {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-}
-
-.notice-close {
-  width: 26px;
-  height: 26px;
-  font-size: 21px;
-}
-
-.users-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.search-field {
-  display: block;
-  flex: 1 1 260px;
-  max-width: 440px;
-  min-width: 0;
-}
-
-.search-field input,
-.form-field input,
-.form-field select {
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border: 1px solid #ded8ce;
-  border-radius: 7px;
-  color: #2b2520;
-  background: #fff;
-  font: inherit;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  box-sizing: border-box;
-}
-
-.search-field input:focus,
-.form-field input:focus,
-.form-field select:focus {
-  border-color: #b38e44;
-  box-shadow: 0 0 0 3px rgba(179, 142, 68, 0.13);
-}
-
-.search-field input::placeholder,
-.form-field input::placeholder {
-  color: #a3988c;
-}
-
-.result-count {
-  margin: 0;
-  color: #786d62;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.table-card {
-  overflow: hidden;
-  border: 1px solid #e8e2d9;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 4px 18px rgba(43, 37, 32, 0.04);
-}
-
-.table-scroll {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  min-width: 940px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-th,
-td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #eee9e1;
-  vertical-align: middle;
-}
-
-th {
-  color: #756758;
-  background: #faf8f5;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-td {
-  color: #51483f;
-  font-size: 13px;
-}
-
-tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-tbody tr:hover {
-  background: #fdfcf9;
-}
-
-.user-id {
-  color: #8c7e70;
-  font-variant-numeric: tabular-nums;
-}
-
-.user-name {
-  min-width: 170px;
-  color: #2b2520;
-  font-weight: 600;
-}
-
-.user-email {
-  min-width: 210px;
-}
-
-.account-badge {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.account-client {
-  color: #42644e;
-  background: #edf5ef;
-}
-
-.account-admin {
-  color: #735921;
-  background: #f7f0df;
-}
-
-.row-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.row-actions .button {
-  min-height: 32px;
-  padding: 6px 9px;
-  font-size: 12px;
-}
-
-.empty-state {
-  display: grid;
-  justify-items: center;
-  padding: 58px 20px;
-  border: 1px dashed #d9cdb8;
-  border-radius: 10px;
-  color: #786d62;
-  background: #fff;
-  text-align: center;
-}
-
-.empty-state-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  margin-bottom: 14px;
-  place-items: center;
-  border-radius: 50%;
-  color: #a77c32;
-  background: #f5efe3;
-  font-size: 24px;
-}
-
-.empty-state h2 {
-  margin-bottom: 8px;
-  color: #2b2520;
-  font-size: 18px;
-}
-
-.empty-state p {
-  margin-bottom: 0;
-  font-size: 14px;
-}
-
-.modal-backdrop {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
-  display: grid;
-  overflow-y: auto;
-  padding: 24px 16px;
-  place-items: center;
-  background: rgba(25, 22, 19, 0.55);
-}
-
-.modal-panel {
-  width: min(100%, 560px);
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding: 24px;
-  border: 1px solid #e8e2d9;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 18px 55px rgba(25, 22, 19, 0.2);
-}
-
-.details-panel {
-  width: min(100%, 520px);
-}
-
-.modal-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 20px;
-}
-
-.modal-header h2 {
-  margin-bottom: 0;
-  color: #2b2520;
-  font-size: 21px;
-}
-
-.modal-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  color: #786d62;
-  font-size: 25px;
-  line-height: 1;
-}
-
-.modal-close:hover {
-  color: #2b2520;
-  background: #f5f1eb;
-}
-
-.user-form {
-  display: grid;
-  gap: 16px;
-}
-
-.form-field label {
-  display: block;
-  margin-bottom: 7px;
-  color: #51483f;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.form-field label span {
-  color: #b43e36;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.user-details {
-  display: grid;
-  gap: 0;
-  margin: 0 0 22px;
-}
-
-.user-details div {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1.2fr);
-  gap: 16px;
-  padding: 13px 0;
-  border-bottom: 1px solid #eee9e1;
-}
-
-.user-details div:last-child {
-  border-bottom: 0;
-}
-
-.user-details dt {
-  color: #786d62;
-  font-size: 13px;
-}
-
-.user-details dd {
-  margin: 0;
-  color: #2b2520;
-  font-size: 14px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.confirm-panel {
-  width: min(100%, 460px);
-}
-
-.confirm-message {
-  margin-bottom: 24px;
-  color: #62574c;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.confirm-message strong {
-  color: #2b2520;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-@media (max-width: 700px) {
-  .page-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .users-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .search-field {
-    width: 100%;
-  }
-}
-
-@media (max-width: 520px) {
-  .page-header h1 {
-    font-size: 25px;
-  }
-
-  .modal-panel {
-    padding: 20px 16px;
-  }
-
-  .form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .form-actions .button {
-    width: 100%;
-  }
-
-  .user-details div {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-}
-</style>
+<style scoped src="../styles/users.css"></style>
+<style scoped src="../styles/admin-crud.css"></style>

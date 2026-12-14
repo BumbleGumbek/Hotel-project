@@ -71,6 +71,12 @@
                   <span>Lịch sử đặt phòng</span>
                 </router-link>
               </li>
+              <li v-if="isAdmin">
+                <router-link to="/admin">
+                  <i class="im im-icon-Management"></i>
+                  <span>Quản trị</span>
+                </router-link>
+              </li>
               <li class="divider"></li>
               <li>
                 <a href="#" @click.prevent="handleLogout">
@@ -162,6 +168,8 @@ export default {
       return u && u.name ? u.name : "Quý khách";
     });
 
+    const isAdmin = computed(() => currentUser.value.type === "ADMIN");
+
     const toggleUserDropdown = () => {
       showDropdown.value = !showDropdown.value;
     };
@@ -179,6 +187,7 @@ export default {
 
     return {
       isLoggedIn,
+      isAdmin,
       customerName,
       customerUserId,
       showDropdown,

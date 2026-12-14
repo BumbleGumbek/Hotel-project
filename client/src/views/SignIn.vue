@@ -104,8 +104,9 @@ export default {
       if (isSubmitting.value) return;
       errorMessage.value = "";
       isSubmitting.value = true;
+      let login;
       try {
-        await store.dispatch("auth/signInAction", { data: userLogin });
+        login = await store.dispatch("auth/signInAction", { data: userLogin });
       } catch (error) {
         errorMessage.value =
           (error.response &&
@@ -117,7 +118,7 @@ export default {
       }
 
       try {
-        await router.push("/");
+        await router.push(login.user.type === "ADMIN" ? "/admin" : "/");
       } finally {
         isSubmitting.value = false;
       }

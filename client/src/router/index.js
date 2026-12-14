@@ -110,8 +110,22 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+  const requiresAdmin = to.matched.some((record) => record.meta.adminArea);
   const userLogin = store.state.auth.userLogin;
-  if (requiresAuth && !(userLogin && userLogin.token && userLogin.user)) {
+  const isAuthenticated = Boolean(
+    userLogin && userLogin.token && userLogin.user
+  );
+
+  if (requiresAdmin) {
+    if (!isAuthenticated) {
+      return { name: "SignIn" };
+    }
+    if (userLogin.user.type !== "ADMIN") {
+      return { name: "Home" };
+    }
+  }
+
+  if (requiresAuth && !isAuthenticated) {
     return { name: "SignIn" };
   }
   return true;
